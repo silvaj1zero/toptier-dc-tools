@@ -3,8 +3,8 @@
  *
  * Transpilação 1:1 das planilhas do método Schneider/APC (White Paper #155,
  * "Calculating Space and Power Density Requirements for Data Centers"):
- *   - "Density spec room pt v5 m2.xlsx"     → calcularSala()
- *   - "Density spec facility v5 m2.xlsx"    → calcularInstalacao()
+ *   - "Density spec room pt v6 m2.xlsx"      → calcularSala()
+ *   - "Density spec facility pt v6 m2.xlsx"  → calcularInstalacao()
  *
  * O modelo é uma cascata hierárquica de "sistemas": Gabinete → Pod → Sala →
  * Instalação. Cada nível reserva espaço em unidades do nível inferior
@@ -12,9 +12,19 @@
  * resulta no fim (W/m² = 1000 × potência nominal / área total) — nunca é
  * um input, o que resolve a ambiguidade histórica do "W/m² de projeto".
  *
- * Dump célula a célula das planilhas (valores + fórmulas) em
- * docs/research/2026-08-22-densidade/fontes/. Os testes fixam os cenários
- * default das planilhas com igualdade a 1e-9.
+ * Hierarquia (regra do método, não opção da interface): o conjunto de
+ * gabinetes define o pod, o conjunto de pods define a sala e o conjunto de
+ * salas define a instalação. Por isso a linha "área das unidades de TI" de
+ * cada nível NÃO é entrada: ela é sempre nº de unidades × área por unidade
+ * (mais um extra opcional em m²). Nas planilhas v5 isso era fórmula no pod e
+ * na instalação (L15 = L7, D15 = D7), mas na sala a célula H15 ficou com um
+ * número digitado (9) ao lado de 8 pods — defeito da planilha, corrigido
+ * aqui e nas planilhas v6 (H15 = H7; na de sala, E13 = E5).
+ *
+ * Dump célula a célula das planilhas v5 (valores + fórmulas) em
+ * docs/research/2026-08-22-densidade/fontes/; a correção está documentada em
+ * docs/research/2026-12-05-densidade-hierarquia/. Os testes fixam os cenários
+ * default com igualdade a 1e-9 contra o Excel (planilhas v6).
  */
 
 // ---------------------------------------------------------------------------
@@ -29,10 +39,19 @@ export interface LinhaEspaco {
   extraM2: number;
 }
 
+/**
+ * Linha "área das unidades de TI": a quantidade vem de `numUnidades` do
+ * sistema (o conjunto de unidades define o nível); só o extra em m² é entrada.
+ */
+export interface LinhaUnidadesTI {
+  /** Área adicional fixa (m²). */
+  extraM2: number;
+}
+
 /** As 8 linhas de uso de espaço de um sistema (mesma ordem das planilhas). */
 export interface EspacosSistema {
-  /** Requisito de área para as unidades de TI (linha "cabinets/pods/rooms"). */
-  unidades: LinhaEspaco;
+  /** Área das unidades de TI — derivada de `numUnidades` × área por unidade. */
+  unidades: LinhaUnidadesTI;
   /** Espaço reservado para staging (montagem/testes). */
   staging: LinhaEspaco;
   /** Espaço reservado para incerteza de densidade. */
@@ -65,7 +84,7 @@ export interface ParametrosGabinete {
 
 /** Um sistema (pod, sala ou instalação) agregando N unidades do nível abaixo. */
 export interface SistemaInput {
-  /** Nº de unidades do nível inferior no sistema (dimensiona a potência). */
+  /** Nº de unidades do nível inferior no sistema — dimensiona a potência E a área das unidades de TI. */
   numUnidades: number;
   /** Potência de pico por unidade neste nível (kW) — informativa. */
   potenciaPicoUnidadeKw: number;
@@ -109,7 +128,7 @@ export interface SistemaResult {
   espacoNaoUtilizado: number;
   /** Densidade de potência do sistema (W/m²) = 1000 × nominal / área total. */
   densidadeWm2: number;
-  /** Nº esperado de gabinetes de TI (produto das linhas "unidades" da cascata). */
+  /** Nº esperado de gabinetes de TI (produto dos nºs de unidades da cascata). */
   gabinetesEsperados: number;
   /** Nº máximo de gabinetes (usa também staging + incerteza como expansão). */
   gabinetesMax: number;
@@ -196,16 +215,20 @@ function validarSistema(s: SistemaInput, nome: string): void {
   if (!Number.isFinite(s.potenciaPicoUnidadeKw) || s.potenciaPicoUnidadeKw < 0)
     err(`Potência de pico por unidade (${nome}) deve ser um número não negativo`);
   for (const linha of LINHAS) {
-    const { unidades, extraM2 } = s.espacos[linha];
-    if (unidades < 0 || !Number.isFinite(unidades))
-      err(`Unidades da linha "${linha}" (${nome}) não podem ser negativas`);
+    const { extraM2 } = s.espacos[linha];
+    if (linha !== 'unidades') {
+      const { unidades } = s.espacos[linha];
+      if (unidades < 0 || !Number.isFinite(unidades))
+        err(`Unidades da linha "${linha}" (${nome}) não podem ser negativas`);
+    }
     if (extraM2 < 0 || !Number.isFinite(extraM2))
       err(`Extra em m² da linha "${linha}" (${nome}) não pode ser negativo`);
   }
-  // A área das unidades de TI é o denominador da cascata de sugestões (e um
-  // sistema sem espaço de TI não é um sistema): rejeitar em vez de propagar 0.
-  if (s.espacos.unidades.unidades <= 0 && s.espacos.unidades.extraM2 <= 0)
-    err(`A linha "unidades" (${nome}) precisa reservar área maior que zero`);
+}
+
+/** Unidades reservadas em uma linha: a de TI é sempre o nº de unidades do sistema. */
+function unidadesDaLinha(input: SistemaInput, linha: LinhaEspacoKey): number {
+  return linha === 'unidades' ? input.numUnidades : input.espacos[linha].unidades;
 }
 
 /**
@@ -222,8 +245,7 @@ function calcularSistema(
 
   const areas = {} as AreasSistema;
   for (const linha of LINHAS) {
-    const { unidades, extraM2 } = input.espacos[linha];
-    areas[linha] = unidades * areaPorUnidade + extraM2;
+    areas[linha] = unidadesDaLinha(input, linha) * areaPorUnidade + input.espacos[linha].extraM2;
   }
   const areaTotalM2 =
     areas.unidades +
@@ -255,7 +277,7 @@ function calcularSistema(
   }
 
   const somaExpansao =
-    input.espacos.unidades.unidades +
+    input.numUnidades +
     input.espacos.staging.unidades +
     input.espacos.incerteza.unidades;
 
@@ -272,7 +294,7 @@ function calcularSistema(
     sugestaoIncertezaM2,
     espacoNaoUtilizado: areaTotalM2 > 0 ? (areas.staging + areas.incerteza) / areaTotalM2 : 0,
     densidadeWm2: areaTotalM2 > 0 ? (1000 * potenciaNominalKw) / areaTotalM2 : 0,
-    gabinetesEsperados: filho.gabinetesEsperados * input.espacos.unidades.unidades,
+    gabinetesEsperados: filho.gabinetesEsperados * input.numUnidades,
     gabinetesMax: filho.gabinetesMax * somaExpansao,
   };
 }
@@ -334,7 +356,7 @@ export function calcularInstalacao(input: InstalacaoInput): InstalacaoResult {
 // Cenários default das planilhas (usados pela UI e pelos testes 1:1)
 // ---------------------------------------------------------------------------
 
-/** Defaults da planilha "Density spec room pt v5 m2.xlsx" (sala pequena, 12 gabinetes). */
+/** Cenário da planilha de sala (v5 e v6 dão o mesmo resultado): sala pequena, 12 gabinetes. */
 export const SALA_DEFAULT: SalaInput = {
   gabinete: {
     potenciaMediaKw: 4,
@@ -347,7 +369,7 @@ export const SALA_DEFAULT: SalaInput = {
     numUnidades: 12,
     potenciaPicoUnidadeKw: 8,
     espacos: {
-      unidades: { unidades: 12, extraM2: 0 },
+      unidades: { extraM2: 0 },
       staging: { unidades: 2, extraM2: 0 },
       incerteza: { unidades: 2, extraM2: 0 },
       energia: { unidades: 2, extraM2: 0 },
@@ -359,48 +381,55 @@ export const SALA_DEFAULT: SalaInput = {
   },
 };
 
-/** Defaults da planilha "Density spec facility v5 m2.xlsx" (4 salas × 8 pods × 10 gabinetes). */
+/**
+ * Cenário de 2 MW da Figura 3 do White Paper #155, em m²:
+ * 4 salas × 10 pods × 10 gabinetes de 5 kW = 2.000 kW.
+ * (As planilhas v5 traziam uma variante — 8 pods de potência com área de 9 —
+ * que não fechava com o paper; a v6 e esta ferramenta voltam ao original.)
+ * Áreas convertidas de pés²: 14 → 1,3006 · 56 → 5,2026 · 80 → 7,4322 ·
+ * 800 → 74,3224 · 500 → 46,4515 · 2.000 → 185,8061 · 400 → 37,1612.
+ */
 export const INSTALACAO_DEFAULT: InstalacaoInput = {
   gabinete: {
     potenciaMediaKw: 5,
-    potenciaPicoKw: 8,
-    incerteza: 0.15,
-    relacaoGerenciada: 0.75,
-    areaM2: 1.2,
+    potenciaPicoKw: 12.5,
+    incerteza: 0.24,
+    relacaoGerenciada: 0.8,
+    areaM2: 1.3006,
   },
   pod: {
     numUnidades: 10,
-    potenciaPicoUnidadeKw: 8,
+    potenciaPicoUnidadeKw: 12.5,
     espacos: {
-      unidades: { unidades: 10, extraM2: 0 },
-      staging: { unidades: 1, extraM2: 0 },
-      incerteza: { unidades: 1, extraM2: 0 },
-      energia: { unidades: 2, extraM2: 0 },
-      climatizacao: { unidades: 2, extraM2: 0 },
+      unidades: { extraM2: 0 },
+      staging: { unidades: 0, extraM2: 0 },
+      incerteza: { unidades: 2, extraM2: 0 },
+      energia: { unidades: 1, extraM2: 0 },
+      climatizacao: { unidades: 3, extraM2: 0 },
       auxiliares: { unidades: 0, extraM2: 0 },
       storage: { unidades: 0, extraM2: 0 },
-      circulacao: { unidades: 0, extraM2: 5.20257 },
+      circulacao: { unidades: 0, extraM2: 5.2026 },
     },
   },
   sala: {
-    numUnidades: 8,
+    numUnidades: 10,
     potenciaPicoUnidadeKw: 50,
     espacos: {
-      unidades: { unidades: 9, extraM2: 0 },
-      staging: { unidades: 0, extraM2: 0 },
-      incerteza: { unidades: 0, extraM2: 0 },
-      energia: { unidades: 0, extraM2: 10 },
-      climatizacao: { unidades: 0, extraM2: 10 },
-      auxiliares: { unidades: 0, extraM2: 10 },
-      storage: { unidades: 0, extraM2: 10 },
-      circulacao: { unidades: 0, extraM2: 65 },
+      unidades: { extraM2: 0 },
+      staging: { unidades: 1, extraM2: 0 },
+      incerteza: { unidades: 1, extraM2: 0 },
+      energia: { unidades: 0, extraM2: 7.4322 },
+      climatizacao: { unidades: 0, extraM2: 7.4322 },
+      auxiliares: { unidades: 0, extraM2: 7.4322 },
+      storage: { unidades: 0, extraM2: 7.4322 },
+      circulacao: { unidades: 0, extraM2: 74.3224 },
     },
   },
   instalacao: {
     numUnidades: 4,
     potenciaPicoUnidadeKw: 500,
     espacos: {
-      unidades: { unidades: 4, extraM2: 0 },
+      unidades: { extraM2: 0 },
       staging: { unidades: 0, extraM2: 46.4515 },
       incerteza: { unidades: 0, extraM2: 0 },
       energia: { unidades: 0, extraM2: 185.8061 },

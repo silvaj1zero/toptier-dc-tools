@@ -257,6 +257,8 @@ export const en: Dict = {
     rowAuxiliares: 'Ancillary systems',
     rowStorage: 'Storage',
     rowCirculacao: 'Egress, ramps, and columns',
+    unitsDerivedHelp:
+      'The area for IT units follows the number of units entered above: the set of cabinets defines the pod, the set of pods defines the room, and the set of rooms defines the facility.',
     sugestaoLabel: 'Method suggestion for density uncertainty',
     sugestaoNote:
       'Reserve recommended from the stated uncertainty — compare with the "Density uncertainty" row and adjust if you want to cover it.',

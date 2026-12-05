@@ -258,6 +258,8 @@ export const pt = {
     rowAuxiliares: 'Sistemas auxiliares',
     rowStorage: 'Storage (almoxarifado)',
     rowCirculacao: 'Saídas, rampas e colunas',
+    unitsDerivedHelp:
+      'A área das unidades de TI acompanha o número de unidades informado acima: o conjunto de gabinetes define o pod, o de pods define a sala e o de salas define a instalação.',
     sugestaoLabel: 'Sugestão do método para incerteza de densidade',
     sugestaoNote:
       'Reserva recomendada pela incerteza informada — compare com a linha "Incerteza de densidade" e ajuste se quiser cobri-la.',
@@ -281,7 +283,7 @@ export const pt = {
     colSala: 'Sala',
     colInstalacao: 'Instalação',
     provenance:
-      'Implementação aberta do método de especificação de densidade do White Paper #155 da Schneider Electric ("Calculating Space and Power Density Requirements for Data Centers"), com as mesmas fórmulas das planilhas de especificação de sala e de instalação do método.',
+      'Implementação aberta do método de especificação de densidade do White Paper #155 da Schneider Electric ("Calculating Space and Power Density Requirements for Data Centers"), com as fórmulas das planilhas de especificação de sala e de instalação do método. Em todos os níveis, a área das unidades de TI é calculada a partir do número de unidades (na planilha original de instalação, a linha da sala trazia um número digitado).',
     reportTitle: 'Relatório de espaço e densidade',
     reportBy: 'Gerado pelo Top Tools — Top Tier Infrastructure',
   },

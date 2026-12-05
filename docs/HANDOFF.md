@@ -167,3 +167,13 @@
 ## Mapa de pesquisa (tudo versionado)
 
 `docs/research/2026-08-15-benchmark/` (origem do produto) · `2026-08-16-virtualizacao/` (WP118, certificação V1-V7) · `2026-08-17-pue-calculator/` (00-missao, R1-R3, 04-transpilação+mapa de células, 05-goal-loop, fonte-xcelsius/ com captura e scripts, goal-loop/ com protocolo e auditorias).
+
+## Sessão 2026-12-05 — Planejador de Densidade: hierarquia de unidades
+
+- A área das unidades de TI de cada nível passou a ser derivada do nº de unidades (motor e interface);
+  o campo editável dessa linha saiu.
+- O cenário padrão do modo Instalação voltou a ser a Figura 3 do White Paper #155
+  (4 × 10 × 10, 2.000 kW → 2.352 m²; 850 / 1.201 / 1.922 W/m²; 400 / 576 gabinetes).
+- Testes com alvos lidos do Excel nas planilhas v6 + 3 testes de hierarquia.
+- Detalhe em `docs/research/2026-12-05-densidade-hierarquia/README.md`.
+- Branch `fix/densidade-hierarquia-unidades`; publicação depende de merge na `main` e deploy.

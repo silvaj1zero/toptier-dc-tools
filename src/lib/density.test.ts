@@ -8,11 +8,13 @@ import {
 } from './density';
 
 /**
- * Valores-alvo copiados literalmente do dump célula a célula das planilhas
- * originais (docs/research/2026-08-22-densidade/fontes/xlsx-*.md).
+ * Valores-alvo lidos do Excel, com precisão total, nas planilhas v6
+ * ("Density spec room pt v6 m2" e "Density spec facility pt v6 m2"): as v5 com a
+ * área das unidades de TI ligada ao nº de unidades em todos os níveis e, na de
+ * instalação, o cenário da Figura 3 do White Paper #155.
  * toBeCloseTo com 9+ dígitos: o engine é uma transpilação, não uma aproximação.
  */
-describe('calcularSala — planilha "Density spec room pt v5 m2" (cenário default)', () => {
+describe('calcularSala — planilha "Density spec room pt v6 m2" (cenário default)', () => {
   const r = calcularSala(SALA_DEFAULT);
 
   it('reproduz as áreas por linha (G13..G21)', () => {
@@ -46,48 +48,81 @@ describe('calcularSala — planilha "Density spec room pt v5 m2" (cenário defau
   });
 });
 
-describe('calcularInstalacao — planilha "Density spec facility v5 m2" (cenário default)', () => {
+describe('calcularInstalacao — planilha "Density spec facility pt v6 m2" (Figura 3 do WP #155)', () => {
   const { pod, sala, instalacao } = calcularInstalacao(INSTALACAO_DEFAULT);
 
   it('reproduz o pod (colunas L/N)', () => {
-    expect(pod.areas.unidades).toBeCloseTo(12, 9); // N15
-    expect(pod.areaTotalM2).toBeCloseTo(24.402569999999997, 9); // N24
-    expect(pod.sugestaoIncertezaM2).toBeCloseTo(2.1176470588235294, 12); // N17
+    expect(pod.areas.unidades).toBeCloseTo(13.006, 9); // N15
+    expect(pod.areaTotalM2).toBeCloseTo(26.012200000000004, 9); // N24
+    expect(pod.sugestaoIncertezaM2).toBeCloseTo(4.107157894736842, 12); // N17
     expect(pod.potenciaNominalKw).toBeCloseTo(50, 9); // L26
-    expect(pod.potenciaOperacionalKw).toBeCloseTo(37.5, 9); // L29
-    expect(pod.potenciaMediaEsperadaUnidadeKw).toBeCloseTo(3.75, 9); // L32
+    expect(pod.potenciaOperacionalKw).toBeCloseTo(40, 9); // L29
+    expect(pod.potenciaMediaEsperadaUnidadeKw).toBeCloseTo(4, 9); // L32
     expect(pod.gabinetesEsperados).toBe(10); // L27
     expect(pod.gabinetesMax).toBe(12); // L28
-    expect(pod.espacoNaoUtilizado).toBeCloseTo(0.0983502967105514, 12); // L34
-    expect(pod.densidadeWm2).toBeCloseTo(2048.9645148031541, 9); // L35
+    expect(pod.espacoNaoUtilizado).toBeCloseTo(0.0999992311300082, 12); // L34
+    expect(pod.densidadeWm2).toBeCloseTo(1922.1749794327275, 9); // L35
   });
 
   it('reproduz a sala (colunas H/J)', () => {
-    expect(sala.areaPorUnidadeM2).toBeCloseTo(24.402569999999997, 9); // H13
-    expect(sala.areas.unidades).toBeCloseTo(219.62312999999997, 9); // J15
-    expect(sala.areaTotalM2).toBeCloseTo(324.62312999999995, 9); // J24
-    expect(sala.sugestaoIncertezaM2).toBeCloseTo(14.928631058823528, 9); // J17
-    expect(sala.potenciaMediaUnidadeKw).toBeCloseTo(50, 9); // H8
-    expect(sala.potenciaNominalKw).toBeCloseTo(400, 9); // H26
-    expect(sala.potenciaOperacionalKw).toBeCloseTo(300, 9); // H29
-    expect(sala.gabinetesEsperados).toBe(90); // H27
-    expect(sala.gabinetesMax).toBe(108); // H28
-    expect(sala.espacoNaoUtilizado).toBeCloseTo(0, 12); // H34
-    expect(sala.densidadeWm2).toBeCloseTo(1232.198087671695, 9); // H35
+    expect(sala.areaPorUnidadeM2).toBeCloseTo(26.012200000000004, 9); // H13
+    expect(sala.areas.unidades).toBeCloseTo(260.122, 9); // J15 = H7 × H13
+    expect(sala.areaTotalM2).toBeCloseTo(416.19760000000014, 9); // J24
+    expect(sala.sugestaoIncertezaM2).toBeCloseTo(30.11938947368421, 9); // J17
+    expect(sala.potenciaNominalKw).toBeCloseTo(500, 9); // H26
+    expect(sala.potenciaOperacionalKw).toBeCloseTo(400, 9); // H29
+    expect(sala.gabinetesEsperados).toBe(100); // H27
+    expect(sala.gabinetesMax).toBe(144); // H28
+    expect(sala.espacoNaoUtilizado).toBeCloseTo(0.12499927918853927, 12); // H34
+    expect(sala.densidadeWm2).toBeCloseTo(1201.3524345166811, 9); // H35
   });
 
-  it('reproduz a instalação (colunas D/F)', () => {
-    expect(instalacao.areaPorUnidadeM2).toBeCloseTo(324.62312999999995, 9); // D13
-    expect(instalacao.areas.unidades).toBeCloseTo(1298.4925199999998, 9); // F15
-    expect(instalacao.areaTotalM2).toBeCloseTo(1985.9750199999996, 9); // F24
-    expect(instalacao.sugestaoIncertezaM2).toBeCloseTo(88.263543843137256, 9); // F17
-    expect(instalacao.potenciaMediaUnidadeKw).toBeCloseTo(400, 9); // D8
-    expect(instalacao.potenciaNominalKw).toBeCloseTo(1600, 9); // D26
-    expect(instalacao.potenciaOperacionalKw).toBeCloseTo(1200, 9); // D29
-    expect(instalacao.gabinetesEsperados).toBe(360); // D27
-    expect(instalacao.gabinetesMax).toBe(432); // D28
-    expect(instalacao.espacoNaoUtilizado).toBeCloseTo(0.023389770531957652, 12); // D34
-    expect(instalacao.densidadeWm2).toBeCloseTo(805.64960983245419, 9); // D35
+  it('reproduz a instalação (colunas D/F) — os números impressos na Figura 3', () => {
+    expect(instalacao.areaPorUnidadeM2).toBeCloseTo(416.19760000000014, 9); // D13
+    expect(instalacao.areas.unidades).toBeCloseTo(1664.7904000000005, 9); // F15
+    expect(instalacao.areaTotalM2).toBeCloseTo(2352.2729000000004, 9); // F24 → 2.352 m²
+    expect(instalacao.sugestaoIncertezaM2).toBeCloseTo(26.286164210526287, 9); // F17
+    expect(instalacao.potenciaNominalKw).toBeCloseTo(2000, 9); // D26 → 2 MW
+    expect(instalacao.potenciaOperacionalKw).toBeCloseTo(1600, 9); // D29
+    expect(instalacao.gabinetesEsperados).toBe(400); // D27
+    expect(instalacao.gabinetesMax).toBe(576); // D28
+    expect(instalacao.espacoNaoUtilizado).toBeCloseTo(0.019747496134483372, 12); // D34
+    expect(instalacao.densidadeWm2).toBeCloseTo(850.2414834605286, 9); // D35
+  });
+});
+
+describe('hierarquia: o conjunto de unidades define o nível', () => {
+  it('mudar só o nº de pods por sala muda a área da sala e a da instalação', () => {
+    const base = calcularInstalacao(INSTALACAO_DEFAULT);
+    const maior = calcularInstalacao({
+      ...INSTALACAO_DEFAULT,
+      sala: { ...INSTALACAO_DEFAULT.sala, numUnidades: 12 },
+    });
+    // 2 pods a mais = 2 × área do pod a mais na sala, e isso se propaga às 4 salas.
+    expect(maior.sala.areaTotalM2 - base.sala.areaTotalM2).toBeCloseTo(2 * base.pod.areaTotalM2, 9);
+    expect(maior.instalacao.areaTotalM2 - base.instalacao.areaTotalM2).toBeCloseTo(
+      4 * 2 * base.pod.areaTotalM2,
+      9,
+    );
+    expect(maior.sala.gabinetesEsperados).toBe(120);
+    expect(maior.instalacao.potenciaNominalKw).toBeCloseTo(2400, 9);
+  });
+
+  it('mudar só o nº de gabinetes por pod muda área e potência do pod juntas', () => {
+    const base = calcularInstalacao(INSTALACAO_DEFAULT);
+    const maior = calcularInstalacao({
+      ...INSTALACAO_DEFAULT,
+      pod: { ...INSTALACAO_DEFAULT.pod, numUnidades: 13 },
+    });
+    expect(maior.pod.areas.unidades).toBeCloseTo(13 * 1.3006, 9);
+    expect(maior.pod.potenciaNominalKw).toBeCloseTo(65, 9);
+    expect(maior.pod.gabinetesEsperados).toBe(13);
+    expect(maior.instalacao.areaTotalM2).toBeGreaterThan(base.instalacao.areaTotalM2);
+  });
+
+  it('gabinetes esperados = produto dos nºs de unidades da cascata', () => {
+    const r = calcularInstalacao(INSTALACAO_DEFAULT);
+    expect(r.instalacao.gabinetesEsperados).toBe(4 * 10 * 10);
   });
 });
 
@@ -130,7 +165,7 @@ describe('propriedades do modelo', () => {
     ).toThrow(RangeError);
   });
 
-  it('rejeita NaN/Infinity, contagens fracionárias e sistema sem área de TI', () => {
+  it('rejeita NaN/Infinity e contagens fracionárias', () => {
     expect(() =>
       calcularSala({
         ...SALA_DEFAULT,
@@ -145,19 +180,6 @@ describe('propriedades do modelo', () => {
     ).toThrow(RangeError);
     expect(() =>
       calcularSala({ ...SALA_DEFAULT, sala: { ...SALA_DEFAULT.sala, numUnidades: 12.5 } }),
-    ).toThrow(RangeError);
-    // Reserva zero em todas as linhas de TI ⇒ divisão por zero na planilha; aqui, erro explícito.
-    expect(() =>
-      calcularSala({
-        ...SALA_DEFAULT,
-        sala: {
-          ...SALA_DEFAULT.sala,
-          espacos: {
-            ...SALA_DEFAULT.sala.espacos,
-            unidades: { unidades: 0, extraM2: 0 },
-          },
-        },
-      }),
     ).toThrow(RangeError);
   });
 });

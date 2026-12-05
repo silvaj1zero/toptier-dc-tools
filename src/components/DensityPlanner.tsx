@@ -55,7 +55,11 @@ function parseGabinete(s: GabineteState): ParametrosGabinete | null {
 function espacosToState(e: EspacosSistema): EspacosState {
   const out = {} as EspacosState;
   for (const k of LINHAS_ESPACO) {
-    out[k] = { unidades: String(e[k].unidades), extra: String(e[k].extraM2) };
+    // A linha de TI não tem quantidade própria: ela espelha o nº de unidades do nível.
+    out[k] = {
+      unidades: k === 'unidades' ? '' : String(e[k].unidades),
+      extra: String(e[k].extraM2),
+    };
   }
   return out;
 }
@@ -63,9 +67,14 @@ function espacosToState(e: EspacosSistema): EspacosState {
 function parseEspacos(s: EspacosState): EspacosSistema | null {
   const out = {} as EspacosSistema;
   for (const k of LINHAS_ESPACO) {
-    const unidades = Number.parseFloat(s[k].unidades);
     const extraM2 = Number.parseFloat(s[k].extra);
-    if (!Number.isFinite(unidades) || !Number.isFinite(extraM2)) return null;
+    if (!Number.isFinite(extraM2)) return null;
+    if (k === 'unidades') {
+      out[k] = { extraM2 };
+      continue;
+    }
+    const unidades = Number.parseFloat(s[k].unidades);
+    if (!Number.isFinite(unidades)) return null;
     out[k] = { unidades, extraM2 };
   }
   return out;
@@ -109,6 +118,7 @@ function EspacoTable({
   d,
   idp,
   areaPorUnidade,
+  numUnidades,
   state,
   onChange,
   sugestaoM2,
@@ -116,6 +126,8 @@ function EspacoTable({
   d: Dict['density'];
   idp: string;
   areaPorUnidade: number | null;
+  /** Nº de unidades do nível — é ele que dimensiona a linha de TI (campo acima da tabela). */
+  numUnidades: string;
   state: EspacosState;
   onChange: (s: EspacosState) => void;
   sugestaoM2: number | null;
@@ -158,7 +170,8 @@ function EspacoTable({
         </thead>
         <tbody>
           {LINHAS_ESPACO.map((k) => {
-            const unidades = Number.parseFloat(state[k].unidades);
+            const derivada = k === 'unidades';
+            const unidades = Number.parseFloat(derivada ? numUnidades : state[k].unidades);
             const extra = Number.parseFloat(state[k].extra);
             const subtotal =
               areaPorUnidade != null && Number.isFinite(unidades) && Number.isFinite(extra)
@@ -167,7 +180,20 @@ function EspacoTable({
             return (
               <tr key={k}>
                 <td>{labels[k]}</td>
-                <td>{cellInput(k, 'unidades', 1)}</td>
+                <td>
+                  {derivada ? (
+                    <output
+                      id={`${idp}-${k}-unidades`}
+                      aria-label={`${labels[k]} — ${d.colUnits}`}
+                      title={d.unitsDerivedHelp}
+                      style={{ display: 'inline-block', width: '5.5rem', fontWeight: 600 }}
+                    >
+                      {Number.isFinite(unidades) ? fmtNumber(unidades, 0) : '—'}
+                    </output>
+                  ) : (
+                    cellInput(k, 'unidades', 1)
+                  )}
+                </td>
                 <td>{cellInput(k, 'extra', 0.5)}</td>
                 <td>{subtotal != null ? fmtNumber(subtotal, 1) : '—'}</td>
               </tr>
@@ -185,6 +211,7 @@ function EspacoTable({
           ) : null}
         </tbody>
       </table>
+      <p className="help">{d.unitsDerivedHelp}</p>
       <p className="help">{d.sugestaoNote}</p>
     </div>
   );
@@ -320,6 +347,7 @@ function SalaPlanner({ d, dict }: { d: Dict['density']; dict: Dict }) {
             d={d}
             idp="dp-s"
             areaPorUnidade={Number.isFinite(areaPorUnidade) ? areaPorUnidade : null}
+            numUnidades={num}
             state={espacos}
             onChange={setEspacos}
             sugestaoM2={result ? result.sugestaoIncertezaM2 : null}
@@ -437,7 +465,7 @@ function InstalacaoPlanner({ d, dict }: { d: Dict['density']; dict: Dict }) {
       <p style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--tt-gray-700)', marginBottom: '0.4rem' }}>
         {d.spaceTableTitle}
       </p>
-      <EspacoTable d={d} idp={idp} areaPorUnidade={areaPorUnidade} state={esp} onChange={setEsp} sugestaoM2={sugestao} />
+      <EspacoTable d={d} idp={idp} areaPorUnidade={areaPorUnidade} numUnidades={num} state={esp} onChange={setEsp} sugestaoM2={sugestao} />
     </fieldset>
   );
 
@@ -561,6 +589,11 @@ function RodapeFerramenta({ d, dict }: { d: Dict['density']; dict: Dict }) {
           <li>
             <code>área da linha = unidades × área por unidade + extra (m²)</code> — cada reserva de
             espaço é expressa em unidades do nível inferior.
+          </li>
+          <li>
+            <code>área das unidades de TI = nº de unidades × área por unidade</code> — o conjunto de
+            gabinetes define o pod, o de pods define a sala e o de salas define a instalação; essa
+            linha acompanha o nº de unidades e não é digitada.
           </li>
           <li>
             <code>potência nominal = nº de unidades × potência média por unidade</code>;{' '}
