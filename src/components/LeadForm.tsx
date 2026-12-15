@@ -142,7 +142,7 @@ export default function LeadForm({
   const d = dict.lead;
 
   return (
-    <div className="card soft no-print">
+    <div id="contato" className="card soft no-print">
       <h3>{title ?? d.title}</h3>
       {status === 'ok' ? (
         <p role="status">{d.success}</p>
