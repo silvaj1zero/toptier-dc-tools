@@ -12,6 +12,8 @@ Ferramentas web de eficiência energética para data centers — [Top Tier Infra
 | Simulador de Economia de Energia (1/5/10 anos, tarifas BR + bandeiras, CO2e via fator SIN) | `/simulador-economia/` | 42u.com/efficiency/energy-efficiency-calculator.htm |
 | Calculadora de Virtualização (consolidação por curve fit WP 118, paradoxo do PUE, níveis de evidência declarados) | `/calculadora-virtualizacao/` | Schneider TradeOff — Virtualization Energy Savings Calculator (descontinuada) |
 | Modelador de PUE de Projeto (arquitetura → curva PUE×carga, alocação por subsistema, multi-cenário; planilha do original transpilada célula a célula) | `/modelador-pue/` | Schneider TradeOff — Data Center Efficiency and PUE Calculator |
+| Planejador de Espaço e Densidade (cascata gabinete → pod → sala → instalação, método do WP 155) | `/planejador-densidade/` | Planilhas "Density spec" (sala e instalação) do método Schneider/APC WP 155 |
+| Pré-Diagnóstico de Maturidade Operacional FOMM (7 disciplinas, 18 perguntas, escala 1–5, perfil por disciplina; não emite certificação) | `/maturidade-operacional/` | — |
 | Metodologia aberta (normas, benchmarks, fórmulas) | `/metodologia/` | — |
 
 ## Princípios
@@ -35,9 +37,13 @@ npm run build      # build de produção (dist/)
 
 ## Configuração
 
+As três variáveis são lidas no build. Os nomes estão em `.env.example`.
+
 | Variável | Efeito |
 |---|---|
-| `PUBLIC_LEAD_ENDPOINT` | Endpoint do formulário de leads (ex.: Formspree `https://formspree.io/f/XXXX`). Sem ela, o formulário degrada para `mailto:contato@toptier.net.br`. |
+| `PUBLIC_TOOL_LEAD_ENDPOINT` | Endpoint que recebe os leads (`/api/tool-lead` do site institucional). Sem ela, o formulário de contato degrada para `mailto:contato@toptier.net.br`, e o gate do FOMM libera o resultado sem enviar o lead. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Site key pública do Cloudflare Turnstile. Sem ela, o widget anti-robô não aparece e o envio segue sem token; o servidor pode recusá-lo. |
+| `PUBLIC_UMAMI_WEBSITE_ID` | Website ID do Umami. Sem ela, o script de analytics é omitido. |
 
 ## Estrutura
 
