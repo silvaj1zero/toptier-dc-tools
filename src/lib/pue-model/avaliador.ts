@@ -91,6 +91,10 @@ export class ModeloCelulas {
   private fx = new Map<string, (F: Fns, G: Getter, R: Ranger) => CellVal>();
   private memo = new Map<string, CellVal>();
   private stack = new Set<string>();
+  /** Diagnóstico: exceções de fórmula engolidas (a célula vale null). */
+  excecoes = 0;
+  /** Diagnóstico: reentradas em ciclo (a célula devolve o literal ou 0). */
+  ciclos = 0;
 
   constructor() {
     for (const [s, r, c, v] of LITERAIS) this.lit.set(`${s}:${r}:${c}`, v);
@@ -108,7 +112,10 @@ export class ModeloCelulas {
     const fn = this.fx.get(k);
     let v: CellVal;
     if (fn) {
-      if (this.stack.has(k)) return this.lit.get(k) ?? 0;
+      if (this.stack.has(k)) {
+        this.ciclos++;
+        return this.lit.get(k) ?? 0;
+      }
       this.stack.add(k);
       const G: Getter = (s2, r2, c2) => this.get(s2, r2, c2);
       const R: Ranger = (s2, r1, c1, r2, c2) => {
@@ -123,6 +130,7 @@ export class ModeloCelulas {
       try {
         v = fn(F, G, R);
       } catch {
+        this.excecoes++;
         v = null;
       }
       this.stack.delete(k);

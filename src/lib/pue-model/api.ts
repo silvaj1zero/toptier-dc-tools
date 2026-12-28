@@ -182,8 +182,22 @@ function validar(input: ProjectScenario): ProjectScenario {
 }
 
 export function runScenario(rawInput: ProjectScenario): ScenarioResult {
-  const input = validar(rawInput);
+  return avaliarCenario(rawInput, new ModeloCelulas());
+}
+
+/**
+ * Avalia a curva, o painel e os assumptions de um cenário e devolve quantas
+ * exceções e ciclos o avaliador engoliu. Só para teste e diagnóstico.
+ */
+export function diagnosticarCenario(input: ProjectScenario): { excecoes: number; ciclos: number } {
   const m = new ModeloCelulas();
+  const r = avaliarCenario(input, m);
+  for (const load of [MIN_LOAD, 0.1, 0.25, 0.5, 0.75, 1]) r.at(load);
+  return { excecoes: m.excecoes, ciclos: m.ciclos };
+}
+
+function avaliarCenario(rawInput: ProjectScenario, m: ModeloCelulas): ScenarioResult {
+  const input = validar(rawInput);
   aplicarCenario(m, input);
 
   const numAt = (s: number, r: number, c: number): number => {

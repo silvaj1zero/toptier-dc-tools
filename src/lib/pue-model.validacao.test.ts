@@ -6,6 +6,7 @@ import {
   runScenario,
   type ProjectScenario,
 } from '@/lib/pue-model';
+import { diagnosticarCenario } from '@/lib/pue-model/api';
 
 /**
  * Validação da réplica contra a ferramenta viva: 122 cenários x 5 cargas.
@@ -165,5 +166,21 @@ describe('painel x curva fora de 50% de carga (cenário padrão)', () => {
     );
     // Valor medido na criação do teste, em 100% de carga (painel acima da curva).
     expect(Math.max(...diferencas)).toBeCloseTo(0.0042026076, 9);
+  });
+});
+
+describe('erros engolidos pelo avaliador', () => {
+  it('nenhuma exceção nem ciclo no cenário padrão e nos 122 cenários', () => {
+    const cenarios = [
+      { id: 'padrao', cenario: DEFAULT_SCENARIO },
+      ...amostra.cenarios.map(({ id, sets }) => ({ id, cenario: paraCenario(sets) })),
+    ];
+    expect(cenarios).toHaveLength(123);
+
+    const comErro = cenarios
+      .map(({ id, cenario }) => ({ id, ...diagnosticarCenario(cenario) }))
+      .filter((d) => d.excecoes !== 0 || d.ciclos !== 0);
+
+    expect(comErro).toEqual([]);
   });
 });
