@@ -1,26 +1,26 @@
 Ripgrep is not available. Falling back to GrepTool.
 Attempt 1 failed. Retrying with backoff... Error: exception TypeError: fetch failed sending request
-    at file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267022:13
-    at async Models.generateContentStream (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:268043:16)
-    at async file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:310187:19
-    at async file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:287101:23
-    at async retryWithBackoff (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307065:23)
-    at async GeminiChat.makeApiCallAndProcessStream (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330627:28)
-    at async GeminiChat.streamWithRetries (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330445:29)
-    at async _LocalAgentExecutor.callModel (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:347289:22)
-    at async _LocalAgentExecutor.executeTurn (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:346861:43)
-    at async _LocalAgentExecutor.runInternal (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:347070:30)
+    at file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267022:13
+    at async Models.generateContentStream (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:268043:16)
+    at async file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:310187:19
+    at async file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:287101:23
+    at async retryWithBackoff (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307065:23)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330627:28)
+    at async GeminiChat.streamWithRetries (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330445:29)
+    at async _LocalAgentExecutor.callModel (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:347289:22)
+    at async _LocalAgentExecutor.executeTurn (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:346861:43)
+    at async _LocalAgentExecutor.runInternal (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:347070:30)
 Attempt 1 failed. Retrying with backoff... Error: exception TypeError: fetch failed sending request
-    at file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267022:13
-    at async Models.generateContentStream (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:268043:16)
-    at async file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:310187:19
-    at async file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:287101:23
-    at async retryWithBackoff (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307065:23)
-    at async GeminiChat.makeApiCallAndProcessStream (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330627:28)
-    at async GeminiChat.streamWithRetries (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330445:29)
-    at async Turn.run (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:331191:24)
-    at async GeminiClient.processTurn (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:344683:22)
-    at async GeminiClient.sendMessageStream (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:344780:14)
+    at file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267022:13
+    at async Models.generateContentStream (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:268043:16)
+    at async file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:310187:19
+    at async file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:287101:23
+    at async retryWithBackoff (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307065:23)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330627:28)
+    at async GeminiChat.streamWithRetries (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:330445:29)
+    at async Turn.run (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:331191:24)
+    at async GeminiClient.processTurn (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:344683:22)
+    at async GeminiClient.sendMessageStream (file:///<pasta-do-usuario>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:344780:14)
 ### Relatório de Auditoria Estatística Independente
 
 1. **Validade do Protocolo Metodológico:**

@@ -11,7 +11,7 @@ reasoning summaries: none
 session id: 01a00e8a-11ec-7060-b415-2fe880600860
 --------
 user
-Leia '<material-do-curso>/AppData/Local/Temp/claude/C--Users-Zero-Desktop-AIOX-Enterprise-MASTER-workspace-businesses-tti-agency-repos-toptier-dc-tools/e68512b0-2117-4142-bfff-fe5bcd5993ed/scratchpad/qa/auditoria-gl.md' e execute a auditoria descrita. Seja cético e criterioso. Responda só a lista + VEREDITO.
+Leia '<pasta-do-usuario>/AppData/Local/Temp/claude/<repo-codificado>/e68512b0-2117-4142-bfff-fe5bcd5993ed/scratchpad/qa/auditoria-gl.md' e execute a auditoria descrita. Seja cético e criterioso. Responda só a lista + VEREDITO.
 warning: Skill descriptions were shortened to fit the 2% skills context budget. Codex can still see every skill, but some descriptions are shorter. Disable unused skills or plugins to leave more room for the rest.
 hook: UserPromptSubmit
 hook: UserPromptSubmit
@@ -20,7 +20,7 @@ hook: UserPromptSubmit Completed
 codex
 Vou ler o roteiro de auditoria e aplicá-lo exatamente ao material indicado, com evidências verificáveis.
 exec
-"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-Content -LiteralPath '<material-do-curso>\\AppData\\Local\\Temp\\claude\\C--Users-Zero-Desktop-AIOX-Enterprise-MASTER-workspace-businesses-tti-agency-repos-toptier-dc-tools\\e68512b0-2117-4142-bfff-fe5bcd5993ed\\scratchpad\\qa\\auditoria-gl.md' -Raw" in <repo-root>\docs\research\2026-08-17-pue-calculator\goal-loop
+"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command "Get-Content -LiteralPath '<pasta-do-usuario>\\AppData\\Local\\Temp\\claude\\<repo-codificado>\\e68512b0-2117-4142-bfff-fe5bcd5993ed\\scratchpad\\qa\\auditoria-gl.md' -Raw" in <repo-root>\docs\research\2026-08-17-pue-calculator\goal-loop
  succeeded in 3553ms:
 # AUDITORIA DO GOAL-LOOP DE VALIDAÇÃO (réplica vs original)
 
