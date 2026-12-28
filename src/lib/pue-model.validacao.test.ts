@@ -7,6 +7,8 @@ import {
   type ProjectScenario,
 } from '@/lib/pue-model';
 import { diagnosticarCenario } from '@/lib/pue-model/api';
+import { ModeloCelulas } from '@/lib/pue-model/avaliador';
+import type { Getter } from '@/lib/pue-model/modelo-se.gen';
 
 /**
  * Validação da réplica contra a ferramenta viva: 122 cenários x 5 cargas.
@@ -27,16 +29,18 @@ const amostra = JSON.parse(ler('amostra.json')) as {
 };
 
 /** Formato do arquivo: `id|v10,v25,v50,v75,v100`, separado por linha ou `;`. */
-const observado = new Map<string, number[]>(
-  ler('observado-limpo.txt')
-    .split(/[\n;]/)
-    .map((linha) => linha.trim())
-    .filter((linha) => linha.includes('|'))
-    .map((linha) => {
-      const [id, valores] = linha.split('|') as [string, string];
-      return [id, valores.split(',').map(Number)];
-    }),
-);
+const observado = new Map<string, number[]>();
+for (const linha of ler('observado-limpo.txt').split(/[\n;]/)) {
+  if (!linha.includes('|')) continue;
+  const [id, texto] = linha.trim().split('|') as [string, string];
+  // Campo vazio vira NaN, não zero.
+  const valores = texto.split(',').map((v) => (v.trim() === '' ? Number.NaN : Number(v)));
+  if (observado.has(id)) throw new Error(`identificador repetido no observado: ${id}`);
+  if (valores.length !== CARGAS.length || !valores.every(Number.isFinite)) {
+    throw new Error(`registro sem cinco valores finitos: ${id}`);
+  }
+  observado.set(id, valores);
+}
 
 /** Devolve o item na posição (base 1) usada pela célula do modelo. */
 function opcao<T>(lista: readonly T[], valor: number | string): T {
@@ -63,8 +67,10 @@ const CELULAS: Record<string, Aplicar> = {
   'Power Meters|1|1': (s, v) => {
     s.itCapacityKw = Number(v);
   },
-  // Marcador: runScenario já usa o padrão de 50%.
-  'Power Meters|5|1': () => {},
+  // Marcador: runScenario já usa o padrão de 50%; aqui só se confere a amostra.
+  'Power Meters|5|1': (_s, v) => {
+    if (v !== 0.5) throw new Error(`marcador diferente de 50%: ${v}`);
+  },
   'Crystal Interface|25|1': (s, v) => {
     s.economizerHours = Math.round(Number(v) * 8760);
   },
@@ -115,13 +121,17 @@ const CELULAS: Record<string, Aplicar> = {
   'Device Losses|4|25': detalhe('blankingPanels'),
 };
 
-function paraCenario(sets: Escrita[]): ProjectScenario {
+function paraCenario(id: string, sets: Escrita[]): ProjectScenario {
   const s: ProjectScenario = { ...DEFAULT_SCENARIO, designDetails: { ...DEFAULT_DETAILS } };
   for (const [aba, linha, coluna, valor] of sets) {
     const chave = `${aba}|${linha}|${coluna}`;
     const aplicar = CELULAS[chave];
     if (!aplicar) throw new Error(`célula fora da tabela: ${chave}`);
-    aplicar(s, valor);
+    try {
+      aplicar(s, valor);
+    } catch (erro) {
+      throw new Error(`cenário ${id}, célula ${chave}: ${(erro as Error).message}`);
+    }
   }
   return s;
 }
@@ -133,7 +143,7 @@ describe('validação contra a ferramenta viva (610 pontos)', () => {
 
     for (const { id, sets } of amostra.cenarios) {
       const valores = observado.get(id);
-      const { curve } = runScenario(paraCenario(sets));
+      const { curve } = runScenario(paraCenario(id, sets));
       CARGAS.forEach((carga, i) => {
         const visto = valores?.[i] ?? Number.NaN;
         const calculado = curve[carga]!.pue;
@@ -173,7 +183,7 @@ describe('erros engolidos pelo avaliador', () => {
   it('nenhuma exceção nem ciclo no cenário padrão e nos 122 cenários', () => {
     const cenarios = [
       { id: 'padrao', cenario: DEFAULT_SCENARIO },
-      ...amostra.cenarios.map(({ id, sets }) => ({ id, cenario: paraCenario(sets) })),
+      ...amostra.cenarios.map(({ id, sets }) => ({ id, cenario: paraCenario(id, sets) })),
     ];
     expect(cenarios).toHaveLength(123);
 
@@ -182,5 +192,35 @@ describe('erros engolidos pelo avaliador', () => {
       .filter((d) => d.excecoes !== 0 || d.ciclos !== 0);
 
     expect(comErro).toEqual([]);
+  });
+});
+
+describe('os contadores do avaliador contam', () => {
+  type Formula = (F: unknown, G: Getter) => number;
+
+  function comFormula(chave: string, formula: Formula): ModeloCelulas {
+    const m = new ModeloCelulas();
+    // Conversão local: injeta a fórmula no mapa privado, sem API nova no produto.
+    (m as unknown as { fx: Map<string, Formula> }).fx.set(chave, formula);
+    return m;
+  }
+
+  it('conta a exceção engolida uma vez, sem recontar a célula memoizada', () => {
+    const m = comFormula('0:900:0', () => {
+      throw new Error('falha proposital');
+    });
+    expect(m.get(0, 900, 0)).toBeNull();
+    expect(m.excecoes).toBe(1);
+    expect(m.get(0, 900, 0)).toBeNull();
+    expect(m.excecoes).toBe(1);
+  });
+
+  it('conta o ciclo, sem recontar a célula memoizada', () => {
+    const m = comFormula('0:901:0', (_F, G) => Number(G(0, 901, 0)));
+    expect(m.get(0, 901, 0)).toBe(0);
+    const ciclos = m.ciclos;
+    expect(ciclos).toBeGreaterThanOrEqual(1);
+    expect(m.get(0, 901, 0)).toBe(0);
+    expect(m.ciclos).toBe(ciclos);
   });
 });
