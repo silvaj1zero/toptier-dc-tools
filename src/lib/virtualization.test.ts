@@ -88,6 +88,26 @@ describe('paradoxo do PUE', () => {
   });
 });
 
+// Os valores abaixo travam o comportamento atual dos presets (saíram da execução
+// do código). Não comprovam os coeficientes de cada preset contra uma fonte.
+const PRESETS_TRAVADOS = [
+  { infraId: 'n1_cw', puePre: 2.42, puePos: 1.798491, cargaTiPos: 405.9765, custoPos: 767_528.47 },
+  { infraId: 'dn_cw', puePre: 2.56, puePos: 1.870286, cargaTiPos: 405.9765, custoPos: 798_167.88 },
+  { infraId: 'n_dx', puePre: 2.31, puePos: 1.750778, cargaTiPos: 405.9765, custoPos: 747_166.56 },
+] as const;
+
+for (const p of PRESETS_TRAVADOS) {
+  describe(`preset ${p.infraId} no caso de referência (regression lock)`, () => {
+    it('trava PUE antes e depois, carga de TI depois e custo anual depois', () => {
+      const r = virtualizationSavings({ ...CASO_REFERENCIA, infraId: p.infraId });
+      expect(r.pre.pue).toBeCloseTo(p.puePre, 6);
+      expect(r.pos.pue).toBeCloseTo(p.puePos, 6);
+      expect(r.pos.cargaTiKw).toBeCloseTo(p.cargaTiPos, 4);
+      expect(r.pos.custoAnual).toBeCloseTo(p.custoPos, 2);
+    });
+  });
+}
+
 describe('curve fit de consolidação', () => {
   it('é sublinear: host com 10 VMs consome ~2,45× um servidor, não 10×', () => {
     expectProximo(potenciaHostKw(1, 10), 2.4456, 0.001);
