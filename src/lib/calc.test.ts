@@ -226,6 +226,16 @@ describe('referências de PUE por classe', () => {
     expect(comparePue(1.5, latam).delta).toBe(-0.15);
   });
 
+  it('média autodeclarada nunca é rotulada como medida', () => {
+    const autodeclaradas = PUE_REFERENCES.filter((r) => r.averageType.endsWith('self-reported'));
+    expect(autodeclaradas.map((r) => r.id)).toContain(FEATURED_REGIONAL_ID);
+    for (const r of autodeclaradas) {
+      for (const rotulo of [r.labelPt, r.labelEn, r.shortPt, r.shortEn]) {
+        expect(rotulo).not.toMatch(/medida|measured/i);
+      }
+    }
+  });
+
   it('nota de atualização explica a troca de referência única por régua', () => {
     expect(PUE_BENCHMARK_UPDATE.date).toBe('2026-10-26');
     expect(PUE_BENCHMARK_UPDATE.notePt).toContain('régua');

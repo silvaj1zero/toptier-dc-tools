@@ -107,8 +107,8 @@ export const PUE_REFERENCES: PueReference[] = [
   {
     id: 'R-C',
     kind: 'average',
-    labelPt: 'América Latina — média medida',
-    labelEn: 'Latin America — measured average',
+    labelPt: 'América Latina — média autodeclarada',
+    labelEn: 'Latin America — self-reported average',
     shortPt: 'América Latina',
     shortEn: 'Latin America',
     min: 1.65,
