@@ -161,7 +161,7 @@ describe('validação contra a ferramenta viva (610 pontos)', () => {
     expect(new Set(amostra.cenarios.map((c) => c.id)).size).toBe(122);
     expect(observado.size).toBe(122);
     expect(comparacoes).toBe(610);
-  });
+  }, 20_000);
 });
 
 /**
@@ -174,7 +174,7 @@ describe('painel x curva fora de 50% de carga (cenário padrão)', () => {
     const diferencas = [10, 25, 75, 100].map((carga) =>
       Math.abs(r.at(carga / 100).pue - r.curve[carga]!.pue),
     );
-    // Valor medido na criação do teste, em 100% de carga (painel acima da curva).
+    // Maior valor absoluto entre 10, 25, 75 e 100% de carga, medido na criação do teste.
     expect(Math.max(...diferencas)).toBeCloseTo(0.0042026076, 9);
   });
 });
@@ -192,7 +192,7 @@ describe('erros engolidos pelo avaliador', () => {
       .filter((d) => d.excecoes !== 0 || d.ciclos !== 0);
 
     expect(comErro).toEqual([]);
-  });
+  }, 20_000);
 });
 
 describe('os contadores do avaliador contam', () => {

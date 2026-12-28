@@ -41,7 +41,7 @@ Armadilha documentada: `Power Meters!r7c1`/`r32c1` (default 23) são **constante
 
 ## Pipeline de build
 
-`gerar-ts.py` transpila `cells_1.js` → `src/lib/pue-model/modelo-se.gen.ts` **podado** à clausura de dependências das saídas (1.347 células; 74 KB). `avaliador.ts` executa o grafo (26 funções Excel/Xcelsius, memoização); `api.ts` é a façade tipada (`ProjectScenario` → curva/alocações/custo/assumptions).
+`gerar-ts.py` transpila `cells_1.js` → `src/lib/pue-model/modelo-se.gen.ts` **podado** à clausura de dependências das saídas (1.347 células; 74 KB). `avaliador.ts` executa o grafo (26 funções Excel/Xcelsius, memoização); `api.ts` é a façade tipada (`ProjectScenario` → curva/alocações/custo/assumptions). Depois de gerar `src/lib/pue-model/modelo-se.gen.ts` de novo, a pessoa atualiza o valor esperado em `src/lib/pue-model.trava.test.ts`; o comentário desse teste explica o passo.
 
 ## Validação
 
