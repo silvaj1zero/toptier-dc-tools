@@ -210,4 +210,22 @@ describe('validação de entradas', () => {
       virtualizationSavings({ ...CASO_REFERENCIA, infraId: 'inexistente' as never }),
     ).toThrow(RangeError);
   });
+
+  const camposNumericos = [
+    'capacidadeKw',
+    'cargaTiKw',
+    'pctServidores',
+    'numServidores',
+    'ocupacaoRackPct',
+    'precoKwh',
+    'pctVirtualizavel',
+    'razaoConsolidacao',
+  ] as const;
+  for (const campo of camposNumericos) {
+    it(`rejeita valor não finito em ${campo}`, () => {
+      for (const valor of [Number.NaN, Infinity, -Infinity]) {
+        expect(() => virtualizationSavings({ ...CASO_REFERENCIA, [campo]: valor })).toThrow(RangeError);
+      }
+    });
+  }
 });

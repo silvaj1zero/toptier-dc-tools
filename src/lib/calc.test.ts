@@ -118,6 +118,15 @@ describe('savings', () => {
       savings({ itLoadKw: 100, currentPue: 1.5, targetPue: 1.8, tariff: { baseRsKwh: 0.6 } }),
     ).toThrow(RangeError);
   });
+
+  for (const campo of ['itLoadKw', 'currentPue', 'targetPue'] as const) {
+    it(`rejeita valor não finito em ${campo}`, () => {
+      const base = { itLoadKw: 100, currentPue: 1.8, targetPue: 1.5, tariff: { baseRsKwh: 0.6 } };
+      for (const valor of [Number.NaN, Infinity, -Infinity]) {
+        expect(() => savings({ ...base, [campo]: valor })).toThrow(RangeError);
+      }
+    });
+  }
 });
 
 describe('classificação e regulação', () => {
