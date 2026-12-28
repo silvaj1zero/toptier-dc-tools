@@ -1,15 +1,15 @@
 Ripgrep is not available. Falling back to GrepTool.
 Attempt 1 failed. Retrying with backoff... Error: exception TypeError: fetch failed sending request
-    at file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267022:13
-    at async Models.generateContent (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267994:16)
-    at async file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:310142:26
-    at async file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:287101:23
-    at async retryWithBackoff (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307065:23)
-    at async BaseLlmClient._generateWithRetry (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307336:14)
-    at async BaseLlmClient.generateJson (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307229:21)
-    at async NumericalClassifierStrategy.route (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:357940:28)
-    at async CompositeStrategy.route (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:358011:26)
-    at async ModelRouterService.route (file:///C:/Users/Zero/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:358174:18)
+    at file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267022:13
+    at async Models.generateContent (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:267994:16)
+    at async file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:310142:26
+    at async file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:287101:23
+    at async retryWithBackoff (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307065:23)
+    at async BaseLlmClient._generateWithRetry (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307336:14)
+    at async BaseLlmClient.generateJson (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:307229:21)
+    at async NumericalClassifierStrategy.route (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:357940:28)
+    at async CompositeStrategy.route (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:358011:26)
+    at async ModelRouterService.route (file:///<material-do-curso>/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-7LQRUKPT.js:358174:18)
 # Relatório de Re-Auditoria Visual/UX (Rodada 2)
 ## Suíte Top Tools (ferramentas.toptier.net.br)
 
