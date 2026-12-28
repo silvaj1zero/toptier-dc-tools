@@ -6,6 +6,7 @@
  * semântica das fórmulas (docs/research/2026-08-17-pue-calculator/).
  */
 import { ModeloCelulas } from './avaliador';
+import { HOURS_PER_YEAR } from '@/data/benchmarks';
 
 // Índices de aba (SHEETS do modelo gerado)
 const TXT = 2;
@@ -232,7 +233,7 @@ function avaliarCenario(rawInput: ProjectScenario, m: ModeloCelulas): ScenarioRe
       load: l,
       pue,
       totalKw,
-      annualCost: totalKw * 8760 * input.costPerKwh,
+      annualCost: totalKw * HOURS_PER_YEAR * input.costPerKwh,
       energyAllocation: slices([100, 101, 102, 103], 1),
       powerBreakdown: slices([55, 56, 57, 58, 59], 1),
       coolingBreakdown: slices([60, 61, 62, 63, 64, 65], 1),
