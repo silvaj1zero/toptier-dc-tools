@@ -41,7 +41,7 @@ As três variáveis são lidas no build. Os nomes estão em `.env.example`.
 
 | Variável | Efeito |
 |---|---|
-| `PUBLIC_TOOL_LEAD_ENDPOINT` | Endpoint que recebe os leads (`/api/tool-lead` do site institucional). Sem ela, o formulário de contato degrada para `mailto:contato@toptier.net.br`, e o gate do FOMM libera o resultado sem enviar o lead. |
+| `PUBLIC_TOOL_LEAD_ENDPOINT` | Endpoint que recebe os leads (`/api/tool-lead` do site institucional). Sem ela, o formulário de contato degrada para `mailto:contato@toptier.net.br`. O formulário do FOMM não envia o lead e não avisa o visitante. O resultado e o folder são livres nos dois casos. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Site key pública do Cloudflare Turnstile. Sem ela, o widget anti-robô não aparece e o envio segue sem token; o servidor pode recusá-lo. |
 | `PUBLIC_UMAMI_WEBSITE_ID` | Website ID do Umami. Sem ela, o script de analytics é omitido. |
 
