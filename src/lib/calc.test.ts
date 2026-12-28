@@ -243,6 +243,9 @@ describe('referências de PUE por classe', () => {
         expect(rotulo).not.toMatch(/medida|measured/i);
       }
     }
+    const latam = getPueReference('R-C')!;
+    expect(latam.labelPt).toContain('autodeclarada');
+    expect(latam.labelEn).toContain('self-reported');
   });
 
   it('nota de atualização explica a troca de referência única por régua', () => {
