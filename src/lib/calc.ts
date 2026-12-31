@@ -130,6 +130,10 @@ export function savings(input: SavingsInput, horizons: number[] = [1, 5, 10]): S
   if (targetPue > currentPue) {
     throw new RangeError('PUE alvo deve ser menor ou igual ao PUE atual');
   }
+  // NaN passa nas comparações acima. Fica depois delas para manter as mensagens já existentes.
+  for (const [campo, valor] of Object.entries({ itLoadKw, currentPue, targetPue })) {
+    if (!Number.isFinite(valor)) throw new RangeError(`Valor não numérico ou infinito em ${campo}`);
+  }
   const currentFacilityKw = facilityLoadFromPue(itLoadKw, currentPue);
   const targetFacilityKw = facilityLoadFromPue(itLoadKw, targetPue);
   const deltaKw = currentFacilityKw - targetFacilityKw;

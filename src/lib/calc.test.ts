@@ -118,6 +118,15 @@ describe('savings', () => {
       savings({ itLoadKw: 100, currentPue: 1.5, targetPue: 1.8, tariff: { baseRsKwh: 0.6 } }),
     ).toThrow(RangeError);
   });
+
+  for (const campo of ['itLoadKw', 'currentPue', 'targetPue'] as const) {
+    it(`rejeita valor não finito em ${campo}`, () => {
+      const base = { itLoadKw: 100, currentPue: 1.8, targetPue: 1.5, tariff: { baseRsKwh: 0.6 } };
+      for (const valor of [Number.NaN, Infinity, -Infinity]) {
+        expect(() => savings({ ...base, [campo]: valor })).toThrow(RangeError);
+      }
+    });
+  }
 });
 
 describe('classificação e regulação', () => {
@@ -224,6 +233,19 @@ describe('referências de PUE por classe', () => {
     expect(comparePue(1.6, b).delta).toBe(0);
     const latam = getPueReference(FEATURED_REGIONAL_ID)!;
     expect(comparePue(1.5, latam).delta).toBe(-0.15);
+  });
+
+  it('média autodeclarada nunca é rotulada como medida', () => {
+    const autodeclaradas = PUE_REFERENCES.filter((r) => r.averageType.endsWith('self-reported'));
+    expect(autodeclaradas.map((r) => r.id)).toContain(FEATURED_REGIONAL_ID);
+    for (const r of autodeclaradas) {
+      for (const rotulo of [r.labelPt, r.labelEn, r.shortPt, r.shortEn]) {
+        expect(rotulo).not.toMatch(/medida|measured/i);
+      }
+    }
+    const latam = getPueReference('R-C')!;
+    expect(latam.labelPt).toContain('autodeclarada');
+    expect(latam.labelEn).toContain('self-reported');
   });
 
   it('nota de atualização explica a troca de referência única por régua', () => {

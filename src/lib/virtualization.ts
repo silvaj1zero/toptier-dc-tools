@@ -187,6 +187,20 @@ function validar(input: VirtualizationInput): void {
   if (input.ocupacaoRackPct < 10 || input.ocupacaoRackPct > 100)
     err('Ocupação de rack deve estar entre 10 e 100%');
   if (input.precoKwh < 0) err('Preço do kWh não pode ser negativo');
+  // NaN passa em todas as comparações acima. Fica no fim para manter as mensagens já existentes.
+  const camposNumericos = [
+    'capacidadeKw',
+    'cargaTiKw',
+    'pctServidores',
+    'numServidores',
+    'ocupacaoRackPct',
+    'precoKwh',
+    'pctVirtualizavel',
+    'razaoConsolidacao',
+  ] as const satisfies ReadonlyArray<keyof VirtualizationInput>;
+  for (const campo of camposNumericos) {
+    if (!Number.isFinite(input[campo])) err(`Valor não numérico ou infinito em ${campo}`);
+  }
 }
 
 function montarCenario(
