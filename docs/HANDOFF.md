@@ -61,12 +61,11 @@
     existem depois da hidratação. Ilhas são `client:visible`: **nada do React
     roda antes de rolar até o formulário** (isso derrubou o primeiro E2E, que
     era falha do teste, não do código).
-  - **Fallback de transição ATIVO** (`src/lib/lead.ts`): se o canal novo
-    recusar, o lead vai para o Formspree antes de qualquer erro ao visitante.
-    Existe porque não há como provar por automação que o token emitido em
-    `ferramentas.toptier.net.br` é aceito — navegador automatizado não recebe
-    token do Turnstile (headless E headed). **REMOVER após confirmação humana
-    de um envio real.** O evento `lead_fallback` denuncia se está sendo usado.
+  - **Canal reserva removido em 25/08** (commit `63d6ef7`): o owner enviou um
+    formulário real e a mensagem chegou pelo canal novo. O fallback para o
+    Formspree e o evento `lead_fallback` saíram. Variáveis lidas no build:
+    `PUBLIC_TOOL_LEAD_ENDPOINT`, `PUBLIC_TURNSTILE_SITE_KEY` e
+    `PUBLIC_UMAMI_WEBSITE_ID`.
 
 - **⚠️ Envs com `\n` deixaram o Umami mudo entre 24 e 25/08.** `echo | vercel
   env add` grava quebra de linha no fim do valor. Efeitos: Turnstile recusava o
@@ -103,9 +102,9 @@
 - **Goal-loop multi-LLM concluído com duplo APROVADO** (grok técnico R2 + gemini visual R2; codex fora — limite até 28/08). R1 reprovou ambos; lote de correções fechou todos os P0 (SEO: sitemap/robots/canonical/OG+og.png/JSON-LD; fontes self-host WOFF2; logo WebP + variante dark; LeadForm v2: honeypot/origem+UTM/LGPD; a11y: skip-link/focus-visible/aria-*) e P1 (resolvidos ou won't-fix justificado). Backlog P2 no relatório.
 - **Nova ferramenta `/maturidade-operacional/`** — Pré-Diagnóstico FOMM (WP #197 Schneider: 7 disciplinas, 18 perguntas, escala 1-5, radar, gaps, CTA "diagnóstico de prontidão"). Engine `src/lib/fomm.ts` + 9 testes. **Gate de claims respeitado** (nunca "certificação"/"1.229"/"0-5" — ver 03-integracao).
 - **Pesquisa versionada** em `docs/research/2026-08-22-best-of-breed/`: benchmark de mercado (grok — "a suíte que não existe" é a nossa), fontes FOMM verificadas, 5 auditorias, plano de integração com toptier.net.br (03) e relatório final com gaps/sugestões (04).
-- **Pendências quentes:** (1) operador configurar `PUBLIC_LEAD_ENDPOINT` na Vercel — sem isso lead cai em mailto; (2) ADR da fronteira FOMM suíte × site novo (colide com ADR-SITE-TECH-FOUNDATION do TTI-Web-Renew); (3) deploy manual `npx vercel --prod` após push.
+- **Pendências quentes:** (1) operador configurar `PUBLIC_LEAD_ENDPOINT` (desde 25/08 o nome é `PUBLIC_TOOL_LEAD_ENDPOINT`) na Vercel — sem isso lead cai em mailto; (2) ADR da fronteira FOMM suíte × site novo (colide com ADR-SITE-TECH-FOUNDATION do TTI-Web-Renew); (3) deploy manual `npx vercel --prod` após push.
 - **Ajuste do founder (23/08):** bloco de autoridade comercial no FOMM — metodologia exclusiva com score/software proprietários (TierScope), 10+ anos em clientes líderes, Zero Outage (IBM), certificações FOMM via ICOR Internacional; `Top Tier Infrastructure®` nas superfícies de marca. A ferramenta segue sem emitir certificação (gate de claims preservado).
-- **FOMM v2 (23/08, testado pelo operador em produção):** ícone "i" com critérios por nível (WP #197 Fig. 3), **gate de registro** (resultado/folder exigem nome+e-mail; WhatsApp opcional; contato só com check de autorização — lead vai ao Formspree com perfil fomm_* completo), folder "Auditoria e Certificação FOMM" R9 em `/downloads/`, credencial ISO/IEC 17021-1. **Funil fechado:** `PUBLIC_LEAD_ENDPOINT` configurada na Vercel (Formspree `xwlezdjg`) — leads não caem mais em mailto.
+- **FOMM v2 (23/08, testado pelo operador em produção):** ícone "i" com critérios por nível (WP #197 Fig. 3), **gate de registro** (resultado/folder exigem nome+e-mail; WhatsApp opcional; contato só com check de autorização — lead vai ao Formspree com perfil fomm_* completo), folder "Auditoria e Certificação FOMM" R9 em `/downloads/`, credencial ISO/IEC 17021-1. **Funil fechado:** `PUBLIC_LEAD_ENDPOINT` configurada na Vercel (Formspree `xwlezdjg`) — leads não caem mais em mailto. (Estado de 23/08; desde 25/08 o canal é `PUBLIC_TOOL_LEAD_ENDPOINT`, sem Formspree.)
 - Gates finais: `tsc` 0 · **72/72** testes · build **8 páginas** + sitemap.
 - Commits da rodada: `23a1890` (best-of-breed) · `bd116e9` (FOMM) · `a1c26de` (docs) · `23054f5` (autoridade/marca) · `daaab79` (gate+folder+critérios).
 
@@ -158,7 +157,7 @@
 
 ## Pendências / próximas frentes candidatas (nenhuma bloqueante)
 
-1. **Integração com o site principal** toptier.net.br (visual/links) + régua de e-mails para leads do formulário (`PUBLIC_LEAD_ENDPOINT` na Vercel — conferir se está configurada).
+1. **Integração com o site principal** toptier.net.br (visual/links) + régua de e-mails para leads do formulário (`PUBLIC_TOOL_LEAD_ENDPOINT` na Vercel — conferir se está configurada).
 2. **Estudo de Caso R5**: migrar a Parte I (Schneider PUE Calculator) para o Modelador próprio → módulo 100% Top Tier com gabarito determinístico completo.
 3. **Refresh da validação empírica** quando o JRC publicar consolidado da base EED (ciclos 2024+).
 4. **V4b (opcional, major):** re-baseline da Calculadora de Virtualização com curvas LBNL como base (invalida gabarito R4 — decisão do professor).

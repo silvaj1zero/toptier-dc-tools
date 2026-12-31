@@ -1,4 +1,4 @@
-# Dump: C:\Users\Zero\Dropbox\MBA BRPÓS\PROJETOS DE AMBIENTES CRÍTICOS\Planejamento de Espaços Densidade e Crescimento\Density spec facility v5 m2.xlsx
+# Dump: <pasta-do-usuario>\Dropbox\MBA BRPÓS\PROJETOS DE AMBIENTES CRÍTICOS\Planejamento de Espaços Densidade e Crescimento\Density spec facility v5 m2.xlsx
 
 ## Merged cells
 

@@ -1,7 +1,7 @@
 Reading additional input from stdin...
 OpenAI Codex v0.144.3
 --------
-workdir: C:\Users\Zero\Desktop\AIOX-Enterprise MASTER\workspace\businesses\tti-agency\repos\toptier-dc-tools
+workdir: <repo-root>
 model: gpt-5.6-sol
 provider: openai
 approval: never
