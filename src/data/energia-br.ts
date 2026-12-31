@@ -121,13 +121,3 @@ export const EQUIVALENCIAS: FatorEquivalencia[] = [
     nota: 'Faixa empírica 7–10 kg CO2/ano/árvore, varia por espécie, clima e idade.',
   },
 ];
-
-/**
- * Tarifa média comercial dos EUA — contraste didático com a calculadora da 42U,
- * que ainda usa tarifa DOE/EIA de 2010.
- */
-export const TARIFA_EUA_REFERENCIA = {
-  centsKwh: 13.51,
-  ano: 2026,
-  fonte: 'EIA — Electric Power Monthly, setor comercial (abr/2026)',
-} as const;

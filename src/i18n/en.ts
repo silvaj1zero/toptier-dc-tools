@@ -3,12 +3,9 @@ import type { Dict } from './pt';
 /** English strings — same shape as pt.ts (bilingual roadmap: PT-BR first). */
 export const en: Dict = {
   common: {
-    calculate: 'Calculate',
-    reset: 'Reset',
     print: 'Print / save as PDF',
     optional: 'optional',
     formulasTitle: 'Formulas and factors used',
-    sourcesTitle: 'Sources',
     disclaimer:
       'Educational tool. Results are estimates based on the data provided and do not replace field measurement or engineering assessment.',
   },
@@ -42,7 +39,6 @@ export const en: Dict = {
     resultDcieNote: 'Metric retired by The Green Grid — equals 1 ÷ PUE.',
     resultAnnualEnergy: 'Annual facility energy',
     resultAnnualCost: 'Estimated annual cost',
-    resultOverhead: 'Annual overhead (non-IT) energy',
     resultCue: 'Estimated CUE',
     resultCueMeasured: 'Measured CUE',
     resultWue: 'WUE',
@@ -421,7 +417,6 @@ export const en: Dict = {
     ctaTitle: 'Turn the pre-assessment into an action plan',
     ctaText:
       'This profile is self-declared — the formal audit validates each sub-element in the field, with evidence, findings, and an evolution roadmap. Top Tier Infrastructure® applies an exclusive assessment methodology, with a proprietary score and software — TierScope — built on 10+ years applying the model at industry-leading reference clients. We take part in the international Zero Outage group (IBM), helping clients sustain operational excellence and earn international certifications, including the FOMM framework certification issued by ICOR International.',
-    ctaButton: 'Request a FOMM readiness diagnostic',
     methodNote:
       'Conceptual basis: Schneider Electric White Paper #197 (7 disciplines, 26 elements, levels 1–5). WP #197 defines no single index — the "overall level" shown is the simple average across disciplines, a convention of this tool for guidance. This pre-assessment is self-declared, grants no certification, and does not replace a formal third-party assessment.',
     incompleteNote: 'answer all 18 questions to see your profile.',

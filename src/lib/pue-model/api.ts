@@ -6,6 +6,7 @@
  * semântica das fórmulas (docs/research/2026-08-17-pue-calculator/).
  */
 import { ModeloCelulas } from './avaliador';
+import { HOURS_PER_YEAR } from '@/data/benchmarks';
 
 // Índices de aba (SHEETS do modelo gerado)
 const TXT = 2;
@@ -183,7 +184,23 @@ function validar(input: ProjectScenario): ProjectScenario {
 
 export function runScenario(rawInput: ProjectScenario): ScenarioResult {
   const input = validar(rawInput);
+  return avaliarCenario(input, new ModeloCelulas());
+}
+
+/**
+ * Avalia a curva, o painel e os assumptions de um cenário e devolve quantas
+ * exceções e ciclos o avaliador engoliu. Só para teste e diagnóstico.
+ */
+export function diagnosticarCenario(rawInput: ProjectScenario): { excecoes: number; ciclos: number } {
+  const input = validar(rawInput);
   const m = new ModeloCelulas();
+  const r = avaliarCenario(input, m);
+  for (const load of [MIN_LOAD, 0.1, 0.25, 0.5, 0.75, 1]) r.at(load);
+  return { excecoes: m.excecoes, ciclos: m.ciclos };
+}
+
+/** Recebe a entrada já validada. */
+function avaliarCenario(input: ProjectScenario, m: ModeloCelulas): ScenarioResult {
   aplicarCenario(m, input);
 
   const numAt = (s: number, r: number, c: number): number => {
@@ -218,7 +235,7 @@ export function runScenario(rawInput: ProjectScenario): ScenarioResult {
       load: l,
       pue,
       totalKw,
-      annualCost: totalKw * 8760 * input.costPerKwh,
+      annualCost: totalKw * HOURS_PER_YEAR * input.costPerKwh,
       energyAllocation: slices([100, 101, 102, 103], 1),
       powerBreakdown: slices([55, 56, 57, 58, 59], 1),
       coolingBreakdown: slices([60, 61, 62, 63, 64, 65], 1),
